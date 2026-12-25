@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trigonometrik Fonksiyon Grafikleri (sin, cos, tan, cot)</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --red-bg: #fef2f2;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --violet: #7c3aed;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .font-math {
+      font-family: var(--font-mono);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Üst Başlık */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Fonksiyon Seçici Haplar */
+    .fn-switcher {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .fn-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .fn-btn:hover {
+      color: var(--text-main);
+    }
+
+    .fn-btn.active {
+      background: #ffffff;
+      color: var(--blue-dark);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .unit-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .unit-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .unit-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Ana Düzen */
+    .main-wrap {
+      flex: 1;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Görsel Sahne (Birim Çember + Grafik) */
+    .stage-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .playback-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.08s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--blue-dark); }
+
+    .btn-red {
+      background: var(--red);
+      color: #ffffff;
+    }
+    .btn-red:hover { background: var(--red-dark); }
+
+    .btn-soft {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid var(--border-strong);
+    }
+    .btn-soft:hover { background: var(--bg-subtle); }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--red);
+      border: 1px solid #fecaca;
+    }
+    .btn-danger-outline:hover { background: var(--red-bg); }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill input {
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .speed-select {
+      font-size: 12px;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 8px;
+      color: #334155;
+      outline: none;
+    }
+
+    /* Çift Canvas Grid */
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      background: #ffffff;
+    }
+
+    @media (min-width: 960px) {
+      .canvas-grid {
+        grid-template-columns: 360px 1fr;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .canvas-grid {
+        grid-template-columns: 400px 1fr;
+      }
+    }
+
+    .canvas-pane {
+      position: relative;
+      height: 350px;
+      background: #ffffff;
+    }
+
+    @media (min-width: 640px) {
+      .canvas-pane { height: 410px; }
+    }
+
+    @media (min-width: 960px) {
+      .canvas-pane { height: 440px; }
+      .circle-pane { border-right: 1px solid var(--border); }
+    }
+
+    .circle-pane {
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 960px) {
+      .circle-pane { border-bottom: none; }
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .pane-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.93);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .pane-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-red { background: var(--red); }
+    .dot-blue { background: var(--blue); }
+
+    /* Açı Sürgüsü Şeridi */
+    .slider-bar {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .angle-readout {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .angle-pill {
+      background: var(--red-bg);
+      color: var(--red-dark);
+      border: 1px solid #fecaca;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .val-pill {
+      background: var(--blue-bg);
+      color: var(--blue-dark);
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .val-pill.undef {
+      background: var(--amber-bg);
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .range-slider {
+      width: 100%;
+      accent-color: var(--red);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    /* Özel Açılar Hızlı Butonları */
+    .special-angles-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .special-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .angle-chip {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: #334155;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .angle-chip:hover {
+      border-color: var(--blue);
+      color: var(--blue-dark);
+      background: var(--blue-bg);
+    }
+
+    .angle-chip.active {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    .angle-chip.marked {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      color: var(--blue-dark);
+    }
+
+    /* Alt 3 Sütunlu Bilgi & Kontrol Paneli */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .bottom-grid {
+        grid-template-columns: 1.15fr 1fr 1.15fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 14px 16px;
+    }
+
+    /* Fonksiyon Özellikleri & Pedagojik Açıklama */
+    .info-hero {
+      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .info-eq {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .info-desc {
+      font-size: 12px;
+      color: #dbeafe;
+      line-height: 1.5;
+    }
+
+    .props-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .prop-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .prop-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .prop-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Dönüşüm Parametreleri */
+    .param-row {
+      margin-bottom: 12px;
+    }
+
+    .param-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .param-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .param-name {
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .param-val {
+      font-weight: 700;
+      color: var(--blue-dark);
+      background: var(--blue-bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .param-slider {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .param-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Değer Tablosu */
+    .table-scroll {
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .table-scroll::-webkit-scrollbar { width: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    table.val-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    table.val-table thead {
+      background: var(--bg-page);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.val-table th, table.val-table td {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    table.val-table td {
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    table.val-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    table.val-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    table.val-table tbody tr.latest-row {
+      background: var(--red-bg);
+      color: var(--red-dark);
+      font-weight: 700;
+    }
+
+    .undef-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--amber-bg);
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .empty-table {
+      padding: 26px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .btn-tiny {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: #475569;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-tiny:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Başlık -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="12" r="5"/>
+            <path d="M13 12c2-6 4-6 6 0s2 6 4 0"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Trigonometrik Grafik Keşif Aracı</h1>
+          <p>Birim çemberden sin, cos, tan ve cot grafiklerine canlı görsel geçiş</p>
+        </div>
+      </div>
+
+      <!-- Fonksiyon Seçimi -->
+      <div class="fn-switcher" id="fnSwitcher" role="tablist" aria-label="Trigonometrik fonksiyon seçimi">
+        <button type="button" class="fn-btn active" data-fn="sin">sin(x)</button>
+        <button type="button" class="fn-btn" data-fn="cos">cos(x)</button>
+        <button type="button" class="fn-btn" data-fn="tan">tan(x)</button>
+        <button type="button" class="fn-btn" data-fn="cot">cot(x)</button>
+      </div>
+
+      <div class="header-right">
+        <div class="unit-toggle" id="unitToggle">
+          <button type="button" class="unit-btn active" data-unit="rad">Radyan (π)</button>
+          <button type="button" class="unit-btn" data-unit="deg">Derece (°)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- Ana Görsel Sahne: Birim Çember + Grafik -->
+    <section class="stage-card">
+      <div class="stage-toolbar">
+        <div class="playback-group">
+          <button id="btnPlay" type="button" class="btn btn-primary">
+            <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <span id="playLabel">Animasyonu Oynat</span>
+          </button>
+          <button id="btnMarkPoint" type="button" class="btn btn-red">
+            + Bu Açıyı İşaretle
+          </button>
+          <button id="btnMarkAllSpecial" type="button" class="btn btn-soft">
+            Özel Açıları İşaretle
+          </button>
+          <button id="btnClearMarks" type="button" class="btn btn-danger-outline">
+            İşaretleri Temizle
+          </button>
+          <select id="speedSelect" class="speed-select" aria-label="Animasyon hızı">
+            <option value="0.5">Yavaş (Ders Modu)</option>
+            <option value="1" selected>Normal Hız</option>
+            <option value="2">Hızlı</option>
+          </select>
+        </div>
+
+        <div class="toggle-group">
+          <label class="toggle-pill">
+            <input id="chkFullCurve" type="checkbox" checked>
+            <span>Tam Eğri</span>
+          </label>
+          <label class="toggle-pill">
+            <input id="chkTrail" type="checkbox" checked>
+            <span>Çizim İzi</span>
+          </label>
+          <label class="toggle-pill">
+            <input id="chkProjection" type="checkbox" checked>
+            <span>Birim Çember Bağlantısı</span>
+          </label>
+          <label class="toggle-pill">
+            <input id="chkAsymptotes" type="checkbox" checked>
+            <span>Asimptotlar</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- İki Yan Yana Canvas -->
+      <div class="canvas-grid">
+        <div class="canvas-pane circle-pane" id="circleWrapper">
+          <canvas id="circleCanvas"></canvas>
+          <div class="pane-badge">
+            <span class="dot dot-red"></span>
+            <span id="circleTitle">Birim Çember (r = 1)</span>
+          </div>
+          <div class="pane-hint">Çember üzerinde sürükleyerek açıyı değiştirebilirsin</div>
+        </div>
+
+        <div class="canvas-pane" id="graphWrapper">
+          <canvas id="graphCanvas"></canvas>
+          <div class="pane-badge">
+            <span class="dot dot-blue"></span>
+            <span id="graphTitle" class="font-math">y = sin(x)</span>
+          </div>
+          <div class="pane-hint" style="top:10px;right:10px;bottom:auto;left:auto;">Grafik üzerinde tıklayarak açı seçebilirsin</div>
+        </div>
+      </div>
+
+      <!-- Açı Sürgüsü ve Özel Açılar -->
+      <div class="slider-bar">
+        <div class="slider-top">
+          <div class="angle-readout">
+            <span id="angleReadout" class="angle-pill font-math">x = π/6 (30°)</span>
+            <span id="valueReadout" class="val-pill font-math">sin(π/6) = 1/2 = 0,50</span>
+          </div>
+          <span id="quadrantReadout" style="font-size:12px;font-weight:600;color:#64748b;">1. Bölge</span>
+        </div>
+
+        <input id="angleSlider" class="range-slider" type="range" min="0" max="360" step="1" value="30" aria-label="Açı sürgüsü">
+
+        <div class="special-angles-row" id="specialAnglesRow">
+          <span class="special-label">Özel Açılar (tıkla ve işaretle):</span>
+          <!-- JS ile doldurulur -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Alt Panel: Özellikler + Parametreler + Tablo -->
+    <section class="bottom-grid">
+
+      <!-- 1. Fonksiyon Özellikleri & Anlatım Özeti -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Fonksiyon Özellikleri</h2>
+          <span id="fnBadge" style="font-size:11px;font-weight:700;color:#1d4ed8;background:#eff6ff;padding:2px 8px;border-radius:999px;">Temel Grafik</span>
+        </div>
+        <div class="card-body">
+          <div class="info-hero">
+            <div id="heroEquation" class="info-eq font-math">y = sin(x)</div>
+            <p id="heroExplain" class="info-desc">
+              Birim çember üzerindeki noktanın y koordinatı (ordinatı) sin(x) değerini verir. Açı 0'dan 2π'ye giderken değerler -1 ile +1 arasında dalgalanır.
+            </p>
+          </div>
+
+          <div class="props-grid">
+            <div class="prop-box">
+              <div class="prop-label">Tanım Kümesi</div>
+              <div id="propDomain" class="prop-val font-math">ℝ (Tüm reel sayılar)</div>
+            </div>
+            <div class="prop-box">
+              <div class="prop-label">Görüntü Kümesi</div>
+              <div id="propRange" class="prop-val font-math">[-1, 1]</div>
+            </div>
+            <div class="prop-box">
+              <div class="prop-label">Esas Periyot (T)</div>
+              <div id="propPeriod" class="prop-val font-math">2π (360°)</div>
+            </div>
+            <div class="prop-box">
+              <div class="prop-label">Düşey Asimptot</div>
+              <div id="propAsymptote" class="prop-val font-math">Yok</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Dönüşüm Parametreleri (Genlik, Periyot, Öteleme) -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Dönüşüm Parametreleri</h2>
+          <button id="btnResetParams" type="button" class="btn-tiny">Temel Hale Sıfırla</button>
+        </div>
+        <div class="card-body">
+          <div class="param-row">
+            <div class="param-head">
+              <span class="param-name">Katsayı / Genlik (<span class="font-math">a</span>)</span>
+              <span id="paramAVal" class="param-val font-math">a = 1</span>
+            </div>
+            <input id="paramA" class="param-slider" type="range" min="-3" max="3" step="0.5" value="1">
+            <p class="param-note">Grafiği dikey eksende genişletir veya eksene göre yansıtır.</p>
+          </div>
+
+          <div class="param-row">
+            <div class="param-head">
+              <span class="param-name">Açı Çarpanı (<span class="font-math">b</span>)</span>
+              <span id="paramBVal" class="param-val font-math">b = 1</span>
+            </div>
+            <input id="paramB" class="param-slider" type="range" min="0.5" max="3" step="0.5" value="1">
+            <p class="param-note">Periyodu değiştirir: b büyüdükçe dalgalar sıklaşır.</p>
+          </div>
+
+          <div class="param-row">
+            <div class="param-head">
+              <span class="param-name">Dikey Öteleme (<span class="font-math">d</span>)</span>
+              <span id="paramDVal" class="param-val font-math">d = 0</span>
+            </div>
+            <input id="paramD" class="param-slider" type="range" min="-2" max="2" step="0.5" value="0">
+            <p class="param-note">Grafiği yukarı (+) veya aşağı (−) kaydırır.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. İşaretlenen Değerler Tablosu -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">İşaretlenen Noktalar Tablosu</h2>
+          <span id="markCountBadge" style="font-size:11px;font-weight:700;color:#991b1b;background:#fef2f2;padding:2px 8px;border-radius:999px;">0 nokta</span>
+        </div>
+        <div class="table-scroll">
+          <table class="val-table">
+            <thead>
+              <tr>
+                <th>Derece</th>
+                <th>Radyan</th>
+                <th id="tableValHeader">sin(x)</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="font-math"></tbody>
+          </table>
+          <div id="emptyTableMsg" class="empty-table">
+            Henüz nokta işaretlenmedi. Yukarıdaki özel açılara tıklayarak veya <strong>+ Bu Açıyı İşaretle</strong> butonunu kullanarak tabloyu doldurabilirsin.
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // =========================================================================
+    // 1. ÖZEL AÇILAR VE KESİN DEĞERLER VERİTABANI
+    // =========================================================================
+    const SPECIAL_ANGLES = [
+      { deg: 0,   radLabel: '0' },
+      { deg: 30,  radLabel: 'π/6' },
+      { deg: 45,  radLabel: 'π/4' },
+      { deg: 60,  radLabel: 'π/3' },
+      { deg: 90,  radLabel: 'π/2' },
+      { deg: 120, radLabel: '2π/3' },
+      { deg: 135, radLabel: '3π/4' },
+      { deg: 150, radLabel: '5π/6' },
+      { deg: 180, radLabel: 'π' },
+      { deg: 210, radLabel: '7π/6' },
+      { deg: 225, radLabel: '5π/4' },
+      { deg: 240, radLabel: '4π/3' },
+      { deg: 270, radLabel: '3π/2' },
+      { deg: 300, radLabel: '5π/3' },
+      { deg: 315, radLabel: '7π/4' },
+      { deg: 330, radLabel: '11π/6' },
+      { deg: 360, radLabel: '2π' }
+    ];
+
+    const EXACT_BASE = {
+      sin: {
+        0: '0', 30: '1/2', 45: '√2/2', 60: '√3/2', 90: '1',
+        120: '√3/2', 135: '√2/2', 150: '1/2', 180: '0',
+        210: '-1/2', 225: '-√2/2', 240: '-√3/2', 270: '-1',
+        300: '-√3/2', 315: '-√2/2', 330: '-1/2', 360: '0'
+      },
+      cos: {
+        0: '1', 30: '√3/2', 45: '√2/2', 60: '1/2', 90: '0',
+        120: '-1/2', 135: '-√2/2', 150: '-√3/2', 180: '-1',
+        210: '-√3/2', 225: '-√2/2', 240: '-1/2', 270: '0',
+        300: '1/2', 315: '√2/2', 330: '√3/2', 360: '1'
+      },
+      tan: {
+        0: '0', 30: '√3/3', 45: '1', 60: '√3', 90: 'Tanımsız',
+        120: '-√3', 135: '-1', 150: '-√3/3', 180: '0',
+        210: '√3/3', 225: '1', 240: '√3', 270: 'Tanımsız',
+        300: '-√3', 315: '-1', 330: '-√3/3', 360: '0'
+      },
+      cot: {
+        0: 'Tanımsız', 30: '√3', 45: '1', 60: '√3/3', 90: '0',
+        120: '-√3/3', 135: '-1', 150: '-√3', 180: 'Tanımsız',
+        210: '√3', 225: '1', 240: '√3/3', 270: '0',
+        300: '-√3/3', 315: '-1', 330: '-√3', 360: 'Tanımsız'
+      }
+    };
+
+    const FN_META = {
+      sin: {
+        name: 'sin',
+        desc: 'Birim çember üzerindeki noktanın y koordinatı (ordinatı) sin(x) değerini verir. Açı 0\'dan 2π\'ye dönerken grafik -1 ile +1 arasında düzgün bir dalga çizer.',
+        domain: 'ℝ (Tüm reel sayılar)',
+        basePeriodRad: 2 * Math.PI,
+        asymptoteBase: 'Yok'
+      },
+      cos: {
+        name: 'cos',
+        desc: 'Birim çember üzerindeki noktanın x koordinatı (apsisi) cos(x) değerini verir. x = 0 açısında 1 değerinden başlar ve π/2 açısında 0 olur.',
+        domain: 'ℝ (Tüm reel sayılar)',
+        basePeriodRad: 2 * Math.PI,
+        asymptoteBase: 'Yok'
+      },
+      tan: {
+        name: 'tan',
+        desc: 'Birim çemberdeki açının uzantısının x = 1 (tanjant) doğrusunu kestiği noktanın ordinatı tan(x) değeridir. cos(x) = 0 olan açılarda düşey asimptot oluşur.',
+        domain: 'ℝ \\ {π/2 + kπ}',
+        basePeriodRad: Math.PI,
+        asymptoteBase: 'x = π/2 + kπ'
+      },
+      cot: {
+        name: 'cot',
+        desc: 'Birim çemberdeki açının uzantısının y = 1 (kotanjant) doğrusunu kestiği noktanın apsisi cot(x) değeridir. sin(x) = 0 olan açılarda düşey asimptot oluşur.',
+        domain: 'ℝ \\ {kπ}',
+        basePeriodRad: Math.PI,
+        asymptoteBase: 'x = kπ'
+      }
+    };
+
+    // =========================================================================
+    // 2. UYGULAMA DURUMU (STATE)
+    // =========================================================================
+    const state = {
+      fn: 'sin',         // 'sin' | 'cos' | 'tan' | 'cot'
+      unit: 'rad',       // 'rad' | 'deg'
+      angleDeg: 30,      // 0..360
+      a: 1,
+      b: 1,
+      d: 0,
+      showFullCurve: true,
+      showTrail: true,
+      showProjection: true,
+      showAsymptotes: true,
+      playing: false,
+      speed: 1,
+      rafId: null,
+      lastTime: 0,
+      markedAngles: [0, 30], // İşaretli açılar (derece)
+      latestMarkedDeg: 30,   // Son işaretlenen nokta (kırmızı)
+      draggingCircle: false,
+      draggingGraph: false
+    };
+
+    // =========================================================================
+    // 3. DOM REFERANSLARI
+    // =========================================================================
+    const circleCanvas = document.getElementById('circleCanvas');
+    const circleCtx = circleCanvas.getContext('2d');
+    const circleWrapper = document.getElementById('circleWrapper');
+
+    const graphCanvas = document.getElementById('graphCanvas');
+    const graphCtx = graphCanvas.getContext('2d');
+    const graphWrapper = document.getElementById('graphWrapper');
+
+    const angleSlider = document.getElementById('angleSlider');
+    const angleReadout = document.getElementById('angleReadout');
+    const valueReadout = document.getElementById('valueReadout');
+    const quadrantReadout = document.getElementById('quadrantReadout');
+    const specialAnglesRow = document.getElementById('specialAnglesRow');
+
+    const btnPlay = document.getElementById('btnPlay');
+    const playLabel = document.getElementById('playLabel');
+    const playIcon = document.getElementById('playIcon');
+    const speedSelect = document.getElementById('speedSelect');
+
+    const chkFullCurve = document.getElementById('chkFullCurve');
+    const chkTrail = document.getElementById('chkTrail');
+    const chkProjection = document.getElementById('chkProjection');
+    const chkAsymptotes = document.getElementById('chkAsymptotes');
+
+    const paramA = document.getElementById('paramA');
+    const paramB = document.getElementById('paramB');
+    const paramD = document.getElementById('paramD');
+    const paramAVal = document.getElementById('paramAVal');
+    const paramBVal = document.getElementById('paramBVal');
+    const paramDVal = document.getElementById('paramDVal');
+
+    const graphTitle = document.getElementById('graphTitle');
+    const circleTitle = document.getElementById('circleTitle');
+    const heroEquation = document.getElementById('heroEquation');
+    const heroExplain = document.getElementById('heroExplain');
+    const fnBadge = document.getElementById('fnBadge');
+    const propDomain = document.getElementById('propDomain');
+    const propRange = document.getElementById('propRange');
+    const propPeriod = document.getElementById('propPeriod');
+    const propAsymptote = document.getElementById('propAsymptote');
+
+    const tableBody = document.getElementById('tableBody');
+    const emptyTableMsg = document.getElementById('emptyTableMsg');
+    const tableValHeader = document.getElementById('tableValHeader');
+    const markCountBadge = document.getElementById('markCountBadge');
+
+    // =========================================================================
+    // 4. MATEMATİK YARDIMCILARI
+    // =========================================================================
+    function degToRad(deg) {
+      return (deg * Math.PI) / 180;
+    }
+
+    function formatTR(n, dec = 2) {
+      if (!Number.isFinite(n)) return 'Tanımsız';
+      const rounded = Math.abs(n) < 1e-9 ? 0 : Number(n.toFixed(dec));
+      return String(rounded).replace('.', ',');
+    }
+
+    function isBaseMode() {
+      return state.a === 1 && state.b === 1 && state.d === 0;
+    }
+
+    function evalBase(fn, rad) {
+      const s = Math.sin(rad);
+      const c = Math.cos(rad);
+      if (fn === 'sin') return s;
+      if (fn === 'cos') return c;
+      if (fn === 'tan') {
+        if (Math.abs(c) < 1e-6) return NaN;
+        return s / c;
+      }
+      if (fn === 'cot') {
+        if (Math.abs(s) < 1e-6) return NaN;
+        return c / s;
+      }
+      return NaN;
+    }
+
+    function evalCurrent(rad) {
+      const base = evalBase(state.fn, state.b * rad);
+      if (!Number.isFinite(base)) return NaN;
+      return state.a * base + state.d;
+    }
+
+    function getEquationText() {
+      const fn = state.fn;
+      const aStr = state.a === 1 ? '' : (state.a === -1 ? '-' : `${formatTR(state.a, 1)}·`);
+      const bStr = state.b === 1 ? 'x' : `${formatTR(state.b, 1)}x`;
+      const dStr = state.d === 0 ? '' : (state.d > 0 ? ` + ${formatTR(state.d, 1)}` : ` - ${formatTR(Math.abs(state.d), 1)}`);
+      return `y = ${aStr}${fn}(${bStr})${dStr}`;
+    }
+
+    function getRadLabelForDeg(deg) {
+      const exact = SPECIAL_ANGLES.find(item => Math.abs(item.deg - deg) < 0.01);
+      if (exact) return exact.radLabel;
+      const ratio = deg / 180;
+      return `${formatTR(ratio, 2)}π`;
+    }
+
+    function getQuadrantText(deg) {
+      const d = ((deg % 360) + 360) % 360;
+      if (d === 0 || d === 90 || d === 180 || d === 270) return 'Eksen Üzerinde';
+      if (d > 0 && d < 90) return '1. Bölge';
+      if (d > 90 && d < 180) return '2. Bölge';
+      if (d > 180 && d < 270) return '3. Bölge';
+      return '4. Bölge';
+    }
+
+    function getPeriodLabel() {
+      const basePi = (state.fn === 'sin' || state.fn === 'cos') ? 2 : 1;
+      const pPi = basePi / state.b;
+      const pDeg = (pPi * 180);
+      let piText;
+      if (Math.abs(pPi - 2) < 1e-6) piText = '2π';
+      else if (Math.abs(pPi - 1) < 1e-6) piText = 'π';
+      else if (Math.abs(pPi - 0.5) < 1e-6) piText = 'π/2';
+      else if (Math.abs(pPi - 4) < 1e-6) piText = '4π';
+      else if (Math.abs(pPi - 2/3) < 1e-3) piText = '2π/3';
+      else if (Math.abs(pPi - 1/3) < 1e-3) piText = 'π/3';
+      else if (Math.abs(pPi - 4/3) < 1e-3) piText = '4π/3';
+      else piText = `${formatTR(pPi, 2)}π`;
+      return `${piText} (${formatTR(pDeg, 0)}°)`;
+    }
+
+    function getRangeLabel() {
+      if (state.fn === 'tan' || state.fn === 'cot') {
+        return state.a === 0 ? `{${formatTR(state.d, 1)}}` : 'ℝ (-∞, +∞)';
+      }
+      const lo = state.d - Math.abs(state.a);
+      const hi = state.d + Math.abs(state.a);
+      return `[${formatTR(lo, 1)}, ${formatTR(hi, 1)}]`;
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 5. GRAFİK Y EKSENİ SINIRLARI
+    // =========================================================================
+    function getYBounds() {
+      if (state.fn === 'tan' || state.fn === 'cot') {
+        const span = Math.max(4, Math.abs(state.a) * 3.5);
+        return { yMin: state.d - span, yMax: state.d + span };
+      }
+      const span = Math.max(1.5, Math.abs(state.a) + 0.6);
+      return { yMin: state.d - span, yMax: state.d + span };
+    }
+
+    function getGraphMetrics() {
+      const rect = graphWrapper.getBoundingClientRect();
+      const w = Math.max(180, rect.width);
+      const h = Math.max(180, rect.height);
+      const pad = { left: 48, right: 24, top: 44, bottom: 38 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+      const { yMin, yMax } = getYBounds();
+      return { w, h, pad, plotW, plotH, xMin: 0, xMax: 2 * Math.PI, yMin, yMax };
+    }
+
+    function graphToScreen(rad, yVal, m) {
+      const sx = m.pad.left + ((rad - m.xMin) / (m.xMax - m.xMin)) * m.plotW;
+      const sy = m.pad.top + ((m.yMax - yVal) / (m.yMax - m.yMin)) * m.plotH;
+      return { x: sx, y: sy };
+    }
+
+    // =========================================================================
+    // 6. BİRİM ÇEMBER ÇİZİMİ
+    // =========================================================================
+    function drawUnitCircle() {
+      const rect = circleWrapper.getBoundingClientRect();
+      const w = Math.max(180, rect.width);
+      const h = Math.max(180, rect.height);
+      const ctx = circleCtx;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2 + 8;
+      // tan/cot doğruları için biraz daha fazla dış boşluk bırak
+      const isTanCot = state.fn === 'tan' || state.fn === 'cot';
+      const R = Math.min(w, h) * (isTanCot ? 0.28 : 0.34);
+
+      const theta = degToRad(state.angleDeg);
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+
+      // Hafif dairesel arka kılavuz
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 1;
+      for (let d = 0; d < 360; d += 30) {
+        const r = degToRad(d);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(r) * R, cy - Math.sin(r) * R);
+        ctx.stroke();
+      }
+
+      // Eksenler
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(20, cy);
+      ctx.lineTo(w - 20, cy);
+      ctx.moveTo(cx, 38);
+      ctx.lineTo(cx, h - 24);
+      ctx.stroke();
+
+      // Eksen etiketleri
+      ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('cos (x)', w - 22, cy - 6);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('sin (y)', cx + 7, 40);
+
+      // Birim çember
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Çember eksen değerleri (1, -1)
+      ctx.font = '600 10.5px ui-monospace, monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('1', cx + R + 4, cy + 4);
+      ctx.textAlign = 'right';
+      ctx.fillText('-1', cx - R - 4, cy + 4);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('1', cx - 5, cy - R - 3);
+      ctx.textBaseline = 'top';
+      ctx.fillText('-1', cx - 5, cy + R + 3);
+
+      // Açı yayı
+      if (state.angleDeg > 0) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R * 0.25, 0, -theta, true);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.12)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.25, 0, -theta, true);
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      const px = cx + cosT * R;
+      const py = cy - sinT * R;
+
+      // Tanjant veya Kotanjant referans doğrusu
+      if (state.fn === 'tan') {
+        // x = 1 doğrusu
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx + R, 34);
+        ctx.lineTo(cx + R, h - 24);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = 'bold 10.5px ui-monospace, monospace';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'left';
+        ctx.fillText('x=1', cx + R + 4, 44);
+
+        const tanVal = evalBase('tan', theta);
+        if (Number.isFinite(tanVal)) {
+          const clampedTan = Math.max(-2.6, Math.min(2.6, tanVal));
+          const tx = cx + R;
+          const ty = cy - clampedTan * R;
+
+          // Orijinden kesişime uzantı
+          ctx.save();
+          ctx.strokeStyle = '#64748b';
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+          ctx.restore();
+
+          // Tanjant uzunluğu (kırmızı kalın çizgi)
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(cx + R, cy);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.arc(tx, ty, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+      } else if (state.fn === 'cot') {
+        // y = 1 doğrusu
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(18, cy - R);
+        ctx.lineTo(w - 18, cy - R);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = 'bold 10.5px ui-monospace, monospace';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+        ctx.fillText('y=1', w - 22, cy - R - 6);
+
+        const cotVal = evalBase('cot', theta);
+        if (Number.isFinite(cotVal)) {
+          const clampedCot = Math.max(-2.6, Math.min(2.6, cotVal));
+          const kx = cx + clampedCot * R;
+          const ky = cy - R;
+
+          ctx.save();
+          ctx.strokeStyle = '#64748b';
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(kx, ky);
+          ctx.stroke();
+          ctx.restore();
+
+          // Kotanjant uzunluğu (kırmızı kalın çizgi)
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - R);
+          ctx.lineTo(kx, ky);
+          ctx.stroke();
+
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.arc(kx, ky, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+      }
+
+      // Yarıçap vektörü
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      // Sin ve Cos izdüşümleri
+      if (state.fn === 'sin') {
+        // Dikey kırmızı çizgi = sin(x)
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(px, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // Yatay yardımcı çizgi (grafiğe doğru)
+        if (state.showProjection) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.55)';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(w, py);
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (state.fn === 'cos') {
+        // Yatay kırmızı çizgi = cos(x)
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, cy);
+        ctx.stroke();
+
+        // Dikey kesikli izdüşüm
+        ctx.save();
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px, cy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Çember üzerindeki aktif nokta P(cos, sin)
+      ctx.beginPath();
+      ctx.arc(px, py, 9, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.2)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#dc2626';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Açı etiketi
+      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.fillStyle = '#991b1b';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const labelAngle = theta / 2;
+      const lx = cx + Math.cos(labelAngle) * (R * 0.42);
+      const ly = cy - Math.sin(labelAngle) * (R * 0.42);
+      if (state.angleDeg >= 15) {
+        const aTxt = state.unit === 'deg' ? `${Math.round(state.angleDeg)}°` : getRadLabelForDeg(state.angleDeg);
+        ctx.fillText(aTxt, lx, ly);
+      }
+    }
+
+    // =========================================================================
+    // 7. TRİGONOMETRİK GRAFİK ÇİZİMİ
+    // =========================================================================
+    function drawGraph() {
+      const m = getGraphMetrics();
+      const ctx = graphCtx;
+      ctx.clearRect(0, 0, m.w, m.h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, m.w, m.h);
+
+      // 1) Dikey ızgara (π/6 veya π/2 aralıklarla)
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let deg = 0; deg <= 360; deg += 30) {
+        const p = graphToScreen(degToRad(deg), 0, m);
+        ctx.moveTo(p.x, m.pad.top);
+        ctx.lineTo(p.x, m.h - m.pad.bottom);
+      }
+      ctx.stroke();
+
+      // Ana dikey ızgara (90° = π/2)
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let deg = 0; deg <= 360; deg += 90) {
+        const p = graphToScreen(degToRad(deg), 0, m);
+        ctx.moveTo(p.x, m.pad.top);
+        ctx.lineTo(p.x, m.h - m.pad.bottom);
+      }
+      ctx.stroke();
+
+      // Yatay ızgara
+      const yStep = (m.yMax - m.yMin) > 6 ? 1 : 0.5;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let y = Math.ceil(m.yMin / yStep) * yStep; y <= m.yMax; y += yStep) {
+        const p = graphToScreen(0, y, m);
+        ctx.moveTo(m.pad.left, p.y);
+        ctx.lineTo(m.w - m.pad.right, p.y);
+      }
+      ctx.stroke();
+
+      // 2) X ve Y Eksenleri
+      const origin = graphToScreen(0, 0, m);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+
+      // Y ekseni
+      ctx.beginPath();
+      ctx.moveTo(m.pad.left, m.h - m.pad.bottom);
+      ctx.lineTo(m.pad.left, m.pad.top - 6);
+      ctx.stroke();
+
+      // X ekseni (y = 0 görünürse)
+      const xAxisY = Math.min(Math.max(origin.y, m.pad.top), m.h - m.pad.bottom);
+      ctx.beginPath();
+      ctx.moveTo(m.pad.left, xAxisY);
+      ctx.lineTo(m.w - m.pad.right + 6, xAxisY);
+      ctx.stroke();
+
+      // X ekseni etiketleri (0, π/2, π, 3π/2, 2π veya derece)
+      const xTicks = [
+        { deg: 0, rad: '0', degTxt: '0°' },
+        { deg: 90, rad: 'π/2', degTxt: '90°' },
+        { deg: 180, rad: 'π', degTxt: '180°' },
+        { deg: 270, rad: '3π/2', degTxt: '270°' },
+        { deg: 360, rad: '2π', degTxt: '360°' }
+      ];
+      ctx.font = 'bold 11.5px ui-monospace, monospace';
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (const t of xTicks) {
+        const pt = graphToScreen(degToRad(t.deg), 0, m);
+        ctx.fillText(state.unit === 'rad' ? t.rad : t.degTxt, pt.x, m.h - m.pad.bottom + 8);
+      }
+
+      // Y ekseni etiketleri
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 11px ui-monospace, monospace';
+      for (let y = Math.ceil(m.yMin / yStep) * yStep; y <= m.yMax; y += yStep) {
+        if (Math.abs(y) < 1e-6) continue;
+        const pt = graphToScreen(0, y, m);
+        ctx.fillText(formatTR(y, 1), m.pad.left - 8, pt.y);
+      }
+
+      // Grafik alanı kırpma (clip)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(m.pad.left, m.pad.top, m.plotW, m.plotH);
+      ctx.clip();
+
+      // 3) Düşey Asimptotlar (tan ve cot için)
+      if (state.showAsymptotes && (state.fn === 'tan' || state.fn === 'cot')) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.7)';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 1.6;
+        // b*x = pi/2 + k*pi (tan) veya b*x = k*pi (cot)
+        const stepRad = Math.PI / state.b;
+        const startRad = state.fn === 'tan' ? (Math.PI / 2) / state.b : 0;
+        for (let x = startRad; x <= 2 * Math.PI + 1e-5; x += stepRad) {
+          const pt = graphToScreen(x, 0, m);
+          ctx.beginPath();
+          ctx.moveTo(pt.x, m.pad.top);
+          ctx.lineTo(pt.x, m.h - m.pad.bottom);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 4) Tam Eğri (arka planda rehber)
+      if (state.showFullCurve) {
+        drawCurveSegment(ctx, m, 0, 2 * Math.PI, 'rgba(37, 99, 235, 0.24)', 2.5);
+      }
+
+      // 5) Çizim İzi (0'dan aktif açıya kadar canlı mavi eğri)
+      const curRad = degToRad(state.angleDeg);
+      if (state.showTrail && curRad > 0) {
+        drawCurveSegment(ctx, m, 0, curRad, '#2563eb', 3.2);
+      }
+
+      // 6) Aktif Açı İzdüşümleri
+      const curY = evalCurrent(curRad);
+      const curXScreen = graphToScreen(curRad, 0, m).x;
+
+      if (state.showProjection) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
+        // Dikey çizgi
+        ctx.beginPath();
+        ctx.moveTo(curXScreen, m.pad.top);
+        ctx.lineTo(curXScreen, m.h - m.pad.bottom);
+        ctx.stroke();
+
+        // Yatay çizgi (tanımlıysa)
+        if (Number.isFinite(curY) && curY >= m.yMin && curY <= m.yMax) {
+          const curPt = graphToScreen(curRad, curY, m);
+          ctx.beginPath();
+          ctx.moveTo(m.pad.left, curPt.y);
+          ctx.lineTo(curPt.x, curPt.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 7) İşaretlenmiş Noktalar (Öncekiler MAVİ, Son İşaretlenen KIRMIZI)
+      for (const deg of state.markedAngles) {
+        const rad = degToRad(deg);
+        const yv = evalCurrent(rad);
+        if (!Number.isFinite(yv)) continue;
+        const pt = graphToScreen(rad, yv, m);
+        const isLatest = deg === state.latestMarkedDeg;
+
+        if (isLatest) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isLatest ? 6.5 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = isLatest ? '#dc2626' : '#2563eb';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+
+      // 8) Canlı Hareketli İmleç Noktası (Kırmızı halka)
+      if (Number.isFinite(curY)) {
+        const curPt = graphToScreen(curRad, curY, m);
+        ctx.beginPath();
+        ctx.arc(curPt.x, curPt.y, 10, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(curPt.x, curPt.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#dc2626';
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+
+      ctx.restore(); // clip sonu
+    }
+
+    function drawCurveSegment(ctx, m, startRad, endRad, color, width) {
+      const steps = Math.max(120, Math.round(((endRad - startRad) / (2 * Math.PI)) * 600));
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      let penDown = false;
+      let prevY = null;
+      for (let i = 0; i <= steps; i++) {
+        const rad = startRad + (i / steps) * (endRad - startRad);
+        const yv = evalCurrent(rad);
+        if (!Number.isFinite(yv) || Math.abs(yv) > 40) {
+          penDown = false;
+          prevY = null;
+          continue;
+        }
+        const pt = graphToScreen(rad, yv, m);
+        // Asimptot sıçramasını kes
+        if (penDown && prevY !== null && Math.abs(pt.y - prevY) > m.plotH * 0.7) {
+          penDown = false;
+        }
+        if (!penDown) {
+          ctx.moveTo(pt.x, pt.y);
+          penDown = true;
+        } else {
+          ctx.lineTo(pt.x, pt.y);
+        }
+        prevY = pt.y;
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 8. ARAYÜZ GÜNCELLEMELERİ
+    // =========================================================================
+    function renderAll() {
+      drawUnitCircle();
+      drawGraph();
+      updateReadouts();
+    }
+
+    function updateReadouts() {
+      const deg = Math.round(state.angleDeg);
+      const rad = degToRad(state.angleDeg);
+      const val = evalCurrent(rad);
+      const radTxt = getRadLabelForDeg(deg);
+
+      angleReadout.textContent = state.unit === 'rad'
+        ? `x = ${radTxt} (${deg}°)`
+        : `x = ${deg}° (${radTxt})`;
+
+      quadrantReadout.textContent = getQuadrantText(deg);
+
+      const angleShort = state.unit === 'rad' ? radTxt : `${deg}°`;
+      if (!Number.isFinite(val)) {
+        valueReadout.textContent = `${state.fn}(${angleShort}) = Tanımsız (Asimptot)`;
+        valueReadout.className = 'val-pill undef font-math';
+      } else {
+        let exactPart = '';
+        if (isBaseMode() && EXACT_BASE[state.fn][deg] !== undefined) {
+          const ex = EXACT_BASE[state.fn][deg];
+          if (ex !== String(Math.round(val))) exactPart = ` = ${ex}`;
+        }
+        valueReadout.textContent = `y = ${formatTR(val, 2)}${exactPart}`;
+        valueReadout.className = 'val-pill font-math';
+      }
+    }
+
+    function updateInfoPanel() {
+      const meta = FN_META[state.fn];
+      const eq = getEquationText();
+      graphTitle.textContent = eq;
+      heroEquation.textContent = eq;
+      heroExplain.textContent = meta.desc;
+      circleTitle.textContent = `Birim Çember — ${state.fn}(x)`;
+      fnBadge.textContent = isBaseMode() ? 'Temel Grafik' : 'Dönüştürülmüş';
+      tableValHeader.textContent = isBaseMode() ? `${state.fn}(x)` : 'y';
+
+      propDomain.textContent = isBaseMode() ? meta.domain : (state.fn === 'sin' || state.fn === 'cos' ? 'ℝ (Tüm reel sayılar)' : 'Asimptotlar hariç ℝ');
+      propRange.textContent = getRangeLabel();
+      propPeriod.textContent = getPeriodLabel();
+      propAsymptote.textContent = (state.fn === 'tan' || state.fn === 'cot')
+        ? (isBaseMode() ? meta.asymptoteBase : `Her ${getPeriodLabel().split(' ')[0]} aralıkta`)
+        : 'Yok';
+
+      paramAVal.textContent = `a = ${formatTR(state.a, 1)}`;
+      paramBVal.textContent = `b = ${formatTR(state.b, 1)}`;
+      paramDVal.textContent = `d = ${formatTR(state.d, 1)}`;
+    }
+
+    function renderSpecialChips() {
+      const quickDegrees = [0, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360];
+      const labelEl = '<span class="special-label">Özel Açılar (tıkla ve işaretle):</span>';
+      const chips = quickDegrees.map(deg => {
+        const info = SPECIAL_ANGLES.find(a => a.deg === deg);
+        const text = state.unit === 'rad' ? info.radLabel : `${deg}°`;
+        const isLatest = state.latestMarkedDeg === deg;
+        const isMarked = state.markedAngles.includes(deg);
+        const cls = isLatest ? 'angle-chip active font-math' : (isMarked ? 'angle-chip marked font-math' : 'angle-chip font-math');
+        return `<button type="button" class="${cls}" data-special-deg="${deg}">${text}</button>`;
+      }).join('');
+      specialAnglesRow.innerHTML = labelEl + chips;
+    }
+
+    function renderTable() {
+      markCountBadge.textContent = `${state.markedAngles.length} nokta`;
+      if (state.markedAngles.length === 0) {
+        tableBody.innerHTML = '';
+        emptyTableMsg.classList.remove('hidden');
+        return;
+      }
+      emptyTableMsg.classList.add('hidden');
+
+      const sorted = [...state.markedAngles].sort((a, b) => a - b);
+      tableBody.innerHTML = sorted.map(deg => {
+        const rad = degToRad(deg);
+        const val = evalCurrent(rad);
+        const isLatest = deg === state.latestMarkedDeg;
+        const radTxt = getRadLabelForDeg(deg);
+
+        let valHtml;
+        if (!Number.isFinite(val)) {
+          valHtml = '<span class="undef-tag">Tanımsız</span>';
+        } else {
+          const ex = (isBaseMode() && EXACT_BASE[state.fn][deg]) ? EXACT_BASE[state.fn][deg] : null;
+          valHtml = ex && ex !== formatTR(val, 2)
+            ? `${ex} <span style="color:#64748b;font-weight:400">(${formatTR(val, 2)})</span>`
+            : formatTR(val, 2);
+        }
+
+        const badge = isLatest
+          ? '<span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot dot-red"></span>Son</span>'
+          : '<span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot dot-blue"></span>Önceki</span>';
+
+        return `
+          <tr data-row-deg="${deg}" class="${isLatest ? 'latest-row' : ''}">
+            <td>${deg}°</td>
+            <td>${radTxt}</td>
+            <td>${valHtml}</td>
+            <td>${badge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function markAngle(deg) {
+      const rounded = Math.round(deg);
+      if (!state.markedAngles.includes(rounded)) {
+        state.markedAngles.push(rounded);
+      }
+      state.latestMarkedDeg = rounded;
+      state.angleDeg = rounded;
+      angleSlider.value = rounded;
+      renderSpecialChips();
+      renderTable();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 9. ANİMASYON DÖNGÜSÜ
+    // =========================================================================
+    function startAnimation() {
+      if (state.playing) return;
+      state.playing = true;
+      state.lastTime = performance.now();
+      playLabel.textContent = 'Duraklat';
+      playIcon.innerHTML = '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>';
+      btnPlay.classList.remove('btn-primary');
+      btnPlay.classList.add('btn-red');
+
+      if (state.angleDeg >= 360) state.angleDeg = 0;
+
+      function step(now) {
+        if (!state.playing) return;
+        const dt = (now - state.lastTime) / 1000;
+        state.lastTime = now;
+        state.angleDeg += dt * 45 * state.speed;
+        if (state.angleDeg >= 360) {
+          state.angleDeg = 360;
+          angleSlider.value = 360;
+          renderAll();
+          stopAnimation();
+          return;
+        }
+        angleSlider.value = Math.round(state.angleDeg);
+        renderAll();
+        state.rafId = requestAnimationFrame(step);
+      }
+      state.rafId = requestAnimationFrame(step);
+    }
+
+    function stopAnimation() {
+      state.playing = false;
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      playLabel.textContent = 'Animasyonu Oynat';
+      playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      btnPlay.classList.remove('btn-red');
+      btnPlay.classList.add('btn-primary');
+    }
+
+    // =========================================================================
+    // 10. CANVAS BOYUTLANDIRMA VE OLAYLAR
+    // =========================================================================
+    function resizeAllCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      [
+        { canvas: circleCanvas, ctx: circleCtx, wrap: circleWrapper },
+        { canvas: graphCanvas, ctx: graphCtx, wrap: graphWrapper }
+      ].forEach(({ canvas, ctx, wrap }) => {
+        const rect = wrap.getBoundingClientRect();
+        const w = Math.max(180, rect.width);
+        const h = Math.max(180, rect.height);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+      renderAll();
+    }
+
+    // Fonksiyon değiştirme
+    document.getElementById('fnSwitcher').addEventListener('click', (e) => {
+      const btn = e.target.closest('.fn-btn');
+      if (!btn) return;
+      stopAnimation();
+      state.fn = btn.dataset.fn;
+      document.querySelectorAll('.fn-btn').forEach(b => b.classList.toggle('active', b === btn));
+      updateInfoPanel();
+      renderSpecialChips();
+      renderTable();
+      renderAll();
+    });
+
+    // Birim değiştirme (Radyan / Derece)
+    document.getElementById('unitToggle').addEventListener('click', (e) => {
+      const btn = e.target.closest('.unit-btn');
+      if (!btn) return;
+      state.unit = btn.dataset.unit;
+      document.querySelectorAll('.unit-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderSpecialChips();
+      renderAll();
+    });
+
+    // Oynat / Duraklat
+    btnPlay.addEventListener('click', () => {
+      if (state.playing) stopAnimation();
+      else startAnimation();
+    });
+
+    speedSelect.addEventListener('change', () => {
+      state.speed = Number(speedSelect.value);
+    });
+
+    // Açı sürgüsü
+    angleSlider.addEventListener('input', () => {
+      stopAnimation();
+      state.angleDeg = Number(angleSlider.value);
+      renderAll();
+    });
+
+    // Nokta işaretleme
+    document.getElementById('btnMarkPoint').addEventListener('click', () => {
+      stopAnimation();
+      markAngle(state.angleDeg);
+      showToast(`${Math.round(state.angleDeg)}° (${getRadLabelForDeg(Math.round(state.angleDeg))}) işaretlendi.`);
+    });
+
+    document.getElementById('btnMarkAllSpecial').addEventListener('click', () => {
+      stopAnimation();
+      state.markedAngles = [0, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360];
+      state.latestMarkedDeg = 360;
+      state.angleDeg = 360;
+      angleSlider.value = 360;
+      renderSpecialChips();
+      renderTable();
+      renderAll();
+      showToast('Tüm temel özel açılar grafiğe yerleştirildi.');
+    });
+
+    document.getElementById('btnClearMarks').addEventListener('click', () => {
+      stopAnimation();
+      state.markedAngles = [];
+      state.latestMarkedDeg = null;
+      renderSpecialChips();
+      renderTable();
+      renderAll();
+      showToast('İşaretlenen noktalar temizlendi.');
+    });
+
+    // Özel açı haplarına tıklama
+    specialAnglesRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-special-deg]');
+      if (!btn) return;
+      stopAnimation();
+      markAngle(Number(btn.dataset.specialDeg));
+    });
+
+    // Tablo satırına tıklama
+    tableBody.addEventListener('click', (e) => {
+      const row = e.target.closest('tr[data-row-deg]');
+      if (!row) return;
+      stopAnimation();
+      const deg = Number(row.dataset.rowDeg);
+      state.latestMarkedDeg = deg;
+      state.angleDeg = deg;
+      angleSlider.value = deg;
+      renderSpecialChips();
+      renderTable();
+      renderAll();
+    });
+
+    // Görselleştirme kutucukları
+    chkFullCurve.addEventListener('change', () => { state.showFullCurve = chkFullCurve.checked; renderAll(); });
+    chkTrail.addEventListener('change', () => { state.showTrail = chkTrail.checked; renderAll(); });
+    chkProjection.addEventListener('change', () => { state.showProjection = chkProjection.checked; renderAll(); });
+    chkAsymptotes.addEventListener('change', () => { state.showAsymptotes = chkAsymptotes.checked; renderAll(); });
+
+    // Parametre sürgüleri
+    function onParamChange() {
+      state.a = Number(paramA.value);
+      state.b = Number(paramB.value);
+      state.d = Number(paramD.value);
+      updateInfoPanel();
+      renderTable();
+      renderAll();
+    }
+    paramA.addEventListener('input', onParamChange);
+    paramB.addEventListener('input', onParamChange);
+    paramD.addEventListener('input', onParamChange);
+
+    document.getElementById('btnResetParams').addEventListener('click', () => {
+      paramA.value = 1;
+      paramB.value = 1;
+      paramD.value = 0;
+      onParamChange();
+      showToast('Parametreler temel fonksiyona sıfırlandı.');
+    });
+
+    // Birim çember üzerinde sürükleme ile açı ayarlama
+    function updateAngleFromCirclePointer(e) {
+      const rect = circleCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const cx = rect.width / 2;
+      const cy = rect.height / 2 + 8;
+      let deg = (Math.atan2(cy - y, x - cx) * 180) / Math.PI;
+      if (deg < 0) deg += 360;
+      // Özel açılara yakınsa hafifçe mıknatıslansın (3 derece tolerans)
+      for (const sp of SPECIAL_ANGLES) {
+        if (Math.abs(deg - sp.deg) < 3) { deg = sp.deg; break; }
+      }
+      state.angleDeg = Math.min(360, Math.max(0, Math.round(deg)));
+      angleSlider.value = state.angleDeg;
+      renderAll();
+    }
+
+    circleCanvas.addEventListener('pointerdown', (e) => {
+      stopAnimation();
+      circleCanvas.setPointerCapture(e.pointerId);
+      state.draggingCircle = true;
+      updateAngleFromCirclePointer(e);
+    });
+    circleCanvas.addEventListener('pointermove', (e) => {
+      if (!state.draggingCircle) return;
+      updateAngleFromCirclePointer(e);
+    });
+    circleCanvas.addEventListener('pointerup', (e) => {
+      state.draggingCircle = false;
+      if (circleCanvas.hasPointerCapture(e.pointerId)) circleCanvas.releasePointerCapture(e.pointerId);
+    });
+
+    // Grafik üzerinde tıklama/sürükleme ile açı ayarlama
+    function updateAngleFromGraphPointer(e) {
+      const rect = graphCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const m = getGraphMetrics();
+      const ratio = Math.min(1, Math.max(0, (x - m.pad.left) / m.plotW));
+      let deg = ratio * 360;
+      for (const sp of SPECIAL_ANGLES) {
+        if (Math.abs(deg - sp.deg) < 3) { deg = sp.deg; break; }
+      }
+      state.angleDeg = Math.round(deg);
+      angleSlider.value = state.angleDeg;
+      renderAll();
+    }
+
+    graphCanvas.addEventListener('pointerdown', (e) => {
+      stopAnimation();
+      graphCanvas.setPointerCapture(e.pointerId);
+      state.draggingGraph = true;
+      updateAngleFromGraphPointer(e);
+    });
+    graphCanvas.addEventListener('pointermove', (e) => {
+      if (!state.draggingGraph) return;
+      updateAngleFromGraphPointer(e);
+    });
+    graphCanvas.addEventListener('pointerup', (e) => {
+      state.draggingGraph = false;
+      if (graphCanvas.hasPointerCapture(e.pointerId)) graphCanvas.releasePointerCapture(e.pointerId);
+    });
+
+    window.addEventListener('resize', resizeAllCanvases);
+
+    // Başlangıç yüklemesi
+    window.addEventListener('load', () => {
+      updateInfoPanel();
+      renderSpecialChips();
+      renderTable();
+      resizeAllCanvases();
+    });
+  </script>
+</body>
+</html>
